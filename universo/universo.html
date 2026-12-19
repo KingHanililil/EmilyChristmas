@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071426" />
+  <title>Nuestro pequeño universo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/universo.css" />
+  <!-- Puerta: solo se entra con la llave de ECLIPSE (misma verificación que las recompensas anteriores) -->
+  <script src="../eclipse/js/sello.js"></script>
+  <script>
+    (function () {
+      var llave = window.EclipseSello && window.EclipseSello.currentKey();
+      if (!llave) { location.replace('../index.html'); return; }
+      // Solo se entra después de que la rosa terminó (marca guardada o llegada directa desde su botón «continuar»)
+      var desdeRosa = /[#&]desde=rosa\b/.test(location.hash);
+      if (desdeRosa) window.EclipseSello.setFlag('universoUnlocked');
+      else if (!window.EclipseSello.loadProgress().universoUnlocked) { location.replace('../rosa/rosa.html#k=' + llave); return; }
+      window.__llaveUniverso = llave;
+    })();
+  </script>
+  <script src="../musica/puente.js" data-musica="exclusiva"></script>
+</head>
+<body>
+  <canvas id="lienzo" aria-label="Una esfera de cristal con un pequeño mundo invernal: una casita iluminada, un bosque, montañas, un lago helado, aurora boreal y estrellas"></canvas>
+
+  <!-- Barra superior -->
+  <div id="barra" class="ui-oculta">
+    <button id="btn-recuerdos" class="boton-ui" type="button" aria-label="Mensajes descubiertos">
+      <span aria-hidden="true">✦</span> <span id="cuenta">0/3</span>
+    </button>
+    <div class="derecha">
+      <button id="btn-sonido" class="boton-ui icono" type="button" aria-pressed="false" aria-label="Activar sonido">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L11.5 6v12L7.2 14.5H4z" /><path class="onda" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.5 7.5 0 0 1 0 10.4" /><path class="tachado" d="M15.5 9.5l5 5M20.5 9.5l-5 5" /></svg>
+      </button>
+      <button id="btn-ajustes" class="boton-ui icono" type="button" aria-label="Ajustes" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <button id="btn-vista" class="boton-ui ui-oculta" type="button" aria-label="Volver a la vista general">
+    <span aria-hidden="true">⟲</span> vista general
+  </button>
+
+  <div id="pista" role="status" aria-live="polite"></div>
+
+  <!-- Tarjeta de mensaje (textos 1–4) -->
+  <div id="tarjeta-fondo" class="fondo-dialogo" hidden>
+    <section id="tarjeta" role="dialog" aria-modal="true" aria-labelledby="tarjeta-etiqueta">
+      <p id="tarjeta-etiqueta" class="etiqueta"></p>
+      <div id="tarjeta-cuerpo" class="cuerpo"></div>
+      <div class="acciones"><button id="tarjeta-cerrar" class="boton" type="button">Seguir explorando</button></div>
+    </section>
+  </div>
+
+  <!-- Ajustes -->
+  <div id="ajustes-fondo" class="fondo-dialogo" hidden>
+    <section id="ajustes" class="panel" role="dialog" aria-modal="true" aria-labelledby="ajustes-titulo">
+      <h2 id="ajustes-titulo">Ajustes</h2>
+      <label class="fila"><span>Sonido ambiental</span><input id="op-sonido" type="checkbox" /></label>
+      <label class="fila"><span>Movimiento reducido</span><input id="op-movimiento" type="checkbox" /></label>
+      <div class="fila columna">
+        <span>Calidad gráfica</span>
+        <div id="op-calidad" class="segmentos" role="radiogroup" aria-label="Calidad gráfica">
+          <button type="button" role="radio" data-calidad="auto">Auto</button>
+          <button type="button" role="radio" data-calidad="alto">Alta</button>
+          <button type="button" role="radio" data-calidad="medio">Media</button>
+          <button type="button" role="radio" data-calidad="bajo">Baja</button>
+        </div>
+      </div>
+      <button id="op-vista" class="boton secundario" type="button">Volver a la vista inicial</button>
+      <div class="separador"></div>
+      <p class="nota">¿Alguna estrella no responde en este dispositivo? Puedes llegar al final igualmente.</p>
+      <button id="op-final" class="boton secundario" type="button">Revelar el mensaje final</button>
+      <div class="separador"></div>
+      <div class="enlaces">
+        <a id="ir-rosa" href="#">Volver a la rosa</a>
+        <a id="ir-cerezo" href="#">Volver al cerezo</a>
+      </div>
+      <div class="acciones"><button id="ajustes-cerrar" class="boton" type="button">Cerrar</button></div>
+    </section>
+  </div>
+
+  <!-- Mensajes descubiertos -->
+  <div id="recuerdos-fondo" class="fondo-dialogo" hidden>
+    <section id="recuerdos" class="panel" role="dialog" aria-modal="true" aria-labelledby="recuerdos-titulo">
+      <h2 id="recuerdos-titulo">Lo que guardan las estrellas</h2>
+      <ul id="recuerdos-lista"></ul>
+      <div class="acciones"><button id="recuerdos-cerrar" class="boton" type="button">Cerrar</button></div>
+    </section>
+  </div>
+
+  <!-- Desenlace: el universo escribe el mensaje final -->
+  <div id="final" aria-hidden="true">
+    <div id="final-scroll">
+      <div id="final-texto" lang="es"></div>
+    </div>
+  </div>
+  <canvas id="capa-final" aria-hidden="true"></canvas>
+  <button id="btn-contemplar" class="boton-ui ui-oculta" type="button">ocultar mensaje</button>
+
+  <div id="aviso" hidden></div>
+  <div id="velo"></div>
+
+  <noscript><p class="sin-js">Esta experiencia necesita JavaScript.</p></noscript>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/mensajes.js"></script>
+  <script src="js/nucleo.js"></script>
+  <script src="js/rendimiento.js"></script>
+  <script src="js/escena.js"></script>
+  <script src="js/globo.js"></script>
+  <script src="js/particulas.js"></script>
+  <script src="js/paisaje.js"></script>
+  <script src="js/bosque.js"></script>
+  <script src="js/casa.js"></script>
+  <script src="js/cielo.js"></script>
+  <script src="js/aurora.js"></script>
+  <script src="js/constelaciones.js"></script>
+  <script src="js/camara.js"></script>
+  <script src="js/interacciones.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/final.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

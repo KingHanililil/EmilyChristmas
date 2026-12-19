@@ -1,0 +1,59 @@
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#rosa {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #000;
+  touch-action: none;
+}
+
+/* Entrada desde la primera recompensa (que termina en negro) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 1.2s ease;
+}
+body.lista::after { opacity: 0; }
+
+/* Volver a ver: discreto, solo aparece cuando la rosa y el mensaje ya están completos */
+#repetir {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 2;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 205, 220, 0.3);
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 205, 220, 0.85);
+  font: italic 15px/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.6s ease, visibility 0s linear 1.6s;
+  touch-action: manipulation;
+}
+#repetir.ver {
+  opacity: 0.75;
+  visibility: visible;
+  transition: opacity 1.6s ease, visibility 0s;
+}
+#repetir:hover { opacity: 1; }
